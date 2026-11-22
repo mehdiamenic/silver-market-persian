@@ -10,6 +10,6 @@ docker compose run --rm --no-deps web sh -c \
   'python manage.py check && python manage.py test market --noinput'
 
 echo "3. Deploying tested image..."
-docker compose up -d --no-deps --no-build web
+docker compose up -d --no-deps --no-build --wait --wait-timeout 90 web
 
 echo "Deployment command completed."
