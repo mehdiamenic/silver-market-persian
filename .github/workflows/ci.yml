@@ -1,0 +1,33 @@
+name: Silver Market CI
+
+on:
+  push:
+    branches:
+      - master
+      - lab/ci-practice
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  check-and-test:
+    name: Build, check, and test
+    runs-on: ubuntu-latest
+    env:
+      DEMO_MODE: "1"
+      SECRET_KEY: "ci-only-not-for-production"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,[::1],testserver"
+      HTTPS_ONLY: "0"
+
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v7.0.1
+
+      - name: Build Docker image
+        run: docker compose build web
+
+      - name: Check Django and run tests
+        run: docker compose run --rm --no-deps web sh -c 'python manage.py check && python manage.py test market --noinput'
